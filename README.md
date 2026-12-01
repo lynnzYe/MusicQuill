@@ -103,6 +103,7 @@ python train.py \
 ## Evaluation
 
 Beat/downbeat tracking evaluation:
+
 ```bash
 python eval.py lstm-beats \
   --data-dir prepared/onlinembt \
@@ -126,18 +127,15 @@ python eval.py score --system naive --dataset prepared/metadata.csv
 python eval.py score --system pm2s --dataset prepared/metadata.csv
 ```
 
-The score dataset must retain nASAP's `xml_score.musicxml` beside each test MIDI. PM2S downloads its released weights
-when no checkpoint is supplied.
-
 ## Citation
 
 ```bibtex
 @inproceedings{
 ye2026music,
-title={Music Quill: A Real-time Score Engraving System for Live {MIDI} Performances},
-author={Lynn Ye and Roger Dannenberg and Chris Donahue},
-booktitle={The Fortieth Annual Conference on Neural Information Processing Systems Creative AI Track: Agency},
-year={2026},
-url={https://openreview.net/forum?id=O9ZOnF0ABH}
+    title = {Music Quill: A Real-time Score Engraving System for Live {MIDI} Performances},
+    author = {Lynn Ye and Roger Dannenberg and Chris Donahue},
+    booktitle = {The Fortieth Annual Conference on Neural Information Processing Systems Creative AI Track: Agency},
+    year = {2026},
+    url = {https://openreview.net/forum?id=O9ZOnF0ABH}
 }
 ```

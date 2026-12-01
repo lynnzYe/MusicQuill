@@ -295,15 +295,3 @@ def write_nasap_split(annot_dir, nasap_dir, out_dir=None, split_ratio=(0.8, 0.1,
     nasap_splitter = NASAPSplitter(Path(nasap_dir) / 'metadata.csv', out_dir)
     return nasap_splitter.prepare_metadata(nasap_path_dict, split_ratio=split_ratio)
 
-
-def main():
-    # cllog.set_level(logging.INFO)
-    annot_dir = '/Users/kurono/Documents/code/mbt+/output/bp-annot'
-    # nasap_dir = '/Users/kurono/Documents/code/data/nasap_bp'
-    nasap_dir = '/Users/kurono/Documents/code/data/nasap'
-    out_dir = '/Users/kurono/Documents/code/mbt+/output/test-meta'
-    write_nasap_split(annot_dir, nasap_dir, out_dir)
-
-
-if __name__ == "__main__":
-    main()

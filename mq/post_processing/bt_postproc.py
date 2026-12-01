@@ -321,15 +321,3 @@ def refine_online_bp(note_matrix, default_max_tactus=4):
         debug_compare = np.concatenate([note_matrix[:, (0, 1, 4, 5)], ret_note_matrix[:, (0, 1, 4, 5)]], axis=1)
     return ret_note_matrix
 
-
-def debug_main():
-    pass
-
-
-def main():
-    print("Hello, world!")
-
-
-if __name__ == "__main__":
-    # main()
-    debug_main()

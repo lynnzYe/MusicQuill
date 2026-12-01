@@ -428,29 +428,10 @@ def parse_args():
     return args
 
 
-def debug_main():
-    args = parse_args()
-    args.model_state_dict_path = '/Users/kurono/Documents/code/mbt+/output/debug/dtlm_largerplus_fixed/last.ckpt'
-    args.config_name = 'dt_lm_cross_rope_larger_plus'
-    args.save_dir = os.path.join(OUT_DIR, 'onnx/dtlm_plus')
-
-    export_model(args)
-
-
 def main():
     args = parse_args()
-    args.model_state_dict_path = '/Users/kurono/Documents/code/mbt+/output/debug/dtlm_largerplus_fixed/last.ckpt'
-    args.config_name = 'dt_lm_cross_rope_larger_plus'
-    args.save_dir = os.path.join(OUT_DIR, 'onnx/dtlm_plus')
-
-    model = load_bp_model(args.config_name, args.model_state_dict_path)
-    check_onnx_gen(args.save_dir + "/encoder.onnx",
-                   args.save_dir + "/decoder_init.onnx", args.save_dir + "/decoder_iter.onnx",
-                   args.save_dir + "/sample.json",
-                   model)
-    print("Hello, world!")
+    export_model(args)
 
 
 if __name__ == "__main__":
     main()
-    # debug_main()

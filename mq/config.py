@@ -13,8 +13,7 @@ from dotenv import load_dotenv
 
 LOG_LEVEL = logging.DEBUG
 DOTENV_PATH = os.path.join(Path(__file__).resolve().parent, ".env")
-assert os.path.exists(DOTENV_PATH), "Create .env file to define your paths (data dir, model ckpt etc.)"
-load_dotenv(os.path.join(Path(__file__).resolve().parent, ".env"))
+load_dotenv(DOTENV_PATH)
 dotenv_config = {key: os.getenv(key) for key in [
     "DEBUG_DIR",
     "DATA_DIR",

@@ -303,25 +303,3 @@ class BPDataset(BaseDataset):
 
         return perf_tensor, label_tensor
 
-
-def check_data():
-    # data = BPDataset(feature_folder=OUT_DIR + '/bp-data/multilevelbp', split='train')
-    # data = BeatDataset(feature_folder=OUT_DIR + '/bp-data/bpbeat', model_type='multbilsm', split='train')
-    # data = BeatDataset(feature_folder=OUT_DIR + '/asap-based/mbt', split='train')
-    # data = BPDataset(feature_folder=OUT_DIR + '/bp-acpas/quanbp', split='train')
-    # data = BPDataset(feature_folder=OUT_DIR + '/bp-acpas/multbp', split='train')
-
-    data = BeatDataset(feature_folder=OUT_DIR + '/beat-acpas/onlinembt', split='test',
-                       win_len=512)
-    for i in tqdm(range(len(data))):
-        feat, label = data[i]
-        # feat, label = data.debug_item(i, 0, 128)
-        pass
-
-
-def main():
-    check_data()
-
-
-if __name__ == "__main__":
-    main()

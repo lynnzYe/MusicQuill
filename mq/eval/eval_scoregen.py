@@ -15,6 +15,7 @@ import json
 
 from mq.eval.util import eval_score, load_bp_model, load_online_mbt_model
 from mq.util.online_mbt_infer import batch_online_predict_beats, bt_prediction_to_score_midi
+from mq.util.pm2s_infer import pm2s_infer_all, RNNJointBeatProcessor
 from mq.util.stream_bpmodel import batch_infer_streaming, bp_prediction_to_score_midi, score_midi_to_mxl_music21, \
     score_midi_to_mxl_mscore, copy_perf_midi, LOOKAHEAD_NOTES, CONTEXT_LEN, SHIFT_ENCODER_NOTES, \
     abs_sequential_infer_streaming
@@ -180,15 +181,24 @@ def eval_naive_perf_muster(noteseq_path, out_dir=OUT_DIR + "/eval/naive_mscore",
     eval_score(xml_dir, out_dir=muster_dir, reset_cache=reset_cache)
 
 
-def eval_pm2s(out_dir=OUT_DIR + "/eval/default_pm2s", prefix='', reset_cache=False):
+def eval_pm2s(noteseq_path, out_dir=OUT_DIR + "/eval/default_pm2s", prefix='', reset_cache=False,
+              checkpoint=None):
     cllog.info("=====================")
     cllog.info("=  Evaluating PM2S  =")
     cllog.info("=====================")
     out_dir = pathlib.Path(out_dir)
-    # out_dir.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    noteseqs = pickle.load(open(noteseq_path, 'rb'))
+
+    prediction_path = out_dir / f'{prefix}bt_pred.pkl'
+    if reset_cache or not prediction_path.exists():
+        processor = RNNJointBeatProcessor(state_dict_path=checkpoint)
+        results = pm2s_infer_all(processor, noteseqs)
+        pickle.dump(results, open(prediction_path, 'wb'))
 
     score_mid_dir = out_dir / f'{prefix}score_mid'
-    assert os.path.exists(score_mid_dir), 'require precomputed score midi to proceed!'
+    bt_prediction_to_score_midi(str(prediction_path), noteseqs, out_dir=str(score_mid_dir),
+                                reset_cache=reset_cache)
 
     # 1. Convert score midi to xml using music21/Musescore
     cllog.info("Converting score midi to mxl")
@@ -215,170 +225,6 @@ def run_bp_eval(args, m2s_noteseq_path, out_dir):
 def run_naive_mscore(args, m2s_noteseq_path, out_dir):
     eval_naive_perf_muster(noteseq_path=m2s_noteseq_path,
                            out_dir=out_dir)
-
-
-def eval_logicpro(args):
-    logic_score_dir = '/Users/kurono/Desktop/logic-scores/output'
-    meta_csv = '/Users/kurono/Documents/code/mbt+/output/bp-pm2s/metadata.csv'
-
-    # 1. Load metadata and prepare the path mapping
-    df = pd.read_csv(meta_csv)
-    path_dict = {}
-
-    # Identify all .mxl files generated in the logic_score_dir
-    # These files are named by {id}.mxl (e.g., R_60f.mxl)
-    generated_files = [f for f in os.listdir(logic_score_dir) if f.endswith('.mxl')]
-
-    for filename in generated_files:
-        score_id = filename.replace('.mxl', '')
-
-        # Handle the special R_60 case
-        if score_id == 'R_60f':
-            # Fugue: filter by id R_60 and title containing 'Fugue'
-            row = df[(df['id'] == 'R_60') & (df['title'].str.contains('Fugue'))]
-        elif score_id == 'R_60p':
-            # Prelude: filter by id R_60 and title containing 'Prelude'
-            row = df[(df['id'] == 'R_60') & (df['midi_path'].str.contains('Prelude'))]
-        else:
-            # Standard unique ID lookup
-            row = df[df['id'] == score_id]
-
-        if not row.empty:
-            item = row.iloc[0]
-            midi_path = item['midi_path']
-
-            # Construct the path to the ground truth xml_score.musicxml
-            # Based on your logic: k.rsplit('/', 1)[0] + '/xml_score.musicxml'
-            # Where k is the original midi_path
-            gt_dir = os.path.dirname(midi_path)
-            smid = os.path.join(gt_dir, 'midi_score.mid')
-
-            # Map original midi path to the predicted mxl path
-            path_dict[midi_path] = {
-                "smid": smid,  # Placeholder if not strictly required by eval_score
-                "mxl": os.path.join(logic_score_dir, filename)
-            }
-        else:
-            cllog.warn("cannot process score:", filename)
-
-    # 2. Write paths.json to the logic_score_dir
-    paths_json_path = os.path.join(logic_score_dir, 'paths.json')
-    with open(paths_json_path, 'w') as f:
-        json.dump(path_dict, f, indent=4)
-
-    # 3. Run muster evaluation
-    cllog.info(f"Running Score evaluation. Mapping saved to {paths_json_path}")
-    muster_dir = os.path.join(args.out_dir, 'metrics')
-
-    # Ensure output dir exists
-    os.makedirs(muster_dir, exist_ok=True)
-
-    eval_score(logic_score_dir, out_dir=muster_dir, reset_cache=False, workers=3, maxtasks=3)
-
-
-def debug_main():
-    args = parse_args()
-    args.device = 'mps'
-    args.temperature = 0.0
-    args.out_dir = OUT_DIR + '/eval'
-
-    ###################################
-    # Configure save folder name
-    # args.out_name = 'dtlm_plus'
-    # args.out_name = 'dtlm_tactum'
-    # args.out_name = 'dtlm_tacmeter'
-    # args.out_name = 'dtlm_og'
-    # args.out_name = 'dtlm_nocross'
-    args.out_name = 'dtlm_slicemm_v2'
-    # args.out_name = 'dtlm_relaxed'
-    # args.out_name = 'dtlm_asaponly'
-    # args.out_name = 'dtlm_plus_relaxed_S48_L16'
-
-    # args.out_name = 'abslm'
-    # args.out_name = 'abslm_nocross'
-
-    # args.out_name = 'onlinembt'
-    # args.out_name = 'pm2s'
-    # args.out_name = 'mscore'
-    # args.out_name = 'mscore_relaxed'
-
-    ################################
-    # Configure mode
-    args.mode = 'offline'
-    # args.mode = 'online'
-    # args.mode = 'pm2s'
-    # args.mode = 'naive'
-    # args.mode = 'logicpro'
-
-    #################################
-    # Configure hyperparam
-    # args.shift_encoder_notes = 32
-    # args.lookhead_notes = 24
-    # args.context_len =
-
-    ################################
-    # Configure test dataset path
-    m2s_noteseq_path = '/Users/kurono/Documents/code/mbt+/output/eval/midi2score_eval_noteseq.pkl'
-    m2s_noteseq_guided_path = '/Users/kurono/Documents/code/mbt+/output/eval/eval_noteseqs_guided.pkl'
-    m2s_noteseq_meter_guided_path = '/Users/kurono/Documents/code/mbt+/output/eval/eval_noteseqs_meter_guided.pkl'
-
-    args.noteseq_path = m2s_noteseq_path
-
-    ################################
-    # Configure Model Ckpt / type
-
-    """BP model"""
-    args.config_name = 'dt_lm_cross_rope_larger_plus'
-    args.model_state_dict_path = '/Users/kurono/Documents/code/mbt+/output/debug/dtlm_largerplus_fixed/last.ckpt'
-    # args.model_state_dict_path = '/Users/kurono/Documents/code/mbt+/output/ckpt/dtlm_asaponly/last.ckpt'
-
-    # args.model_state_dict_path = '/Users/kurono/Documents/code/mbt+/output/debug/beyer_split/dt_lm_cross_rope_larger_plus/last.ckpt'
-    # args.model_state_dict_path = '/Users/kurono/Documents/code/mbt+/output/ckpt/dtlm_nocross/last.ckpt'
-
-    # args.config_name = 'dt_lm_tactum_cross_rope_larger_plus'
-    # args.model_state_dict_path = '/Users/kurono/Documents/code/mbt+/output/debug/dt_lm_tactum_cross_rope_larger_plus/last.ckpt'
-
-    # args.config_name = 'dt_lm_tacmeter_larger'
-    # args.model_state_dict_path = '/Users/kurono/Documents/code/mbt+/output/debug/dt_lm_tacmeter_larger/1199.ckpt'
-
-    # args.config_name = 'abs_lm_medium_cross_rope'
-    # args.config_name = 'abs_lm_medium_nocross'
-    # args.model_state_dict_path = '/Users/kurono/Documents/code/mbt+/output/ckpt/abslm_crossrope/last.ckpt'
-    # args.model_state_dict_path = '/Users/kurono/Documents/code/mbt+/output/ckpt/abslm_nocross/last.ckpt'
-
-    """Online model"""
-    # args.config_name = 'beat_ss_db'
-    # args.model_state_dict_path = '/Users/kurono/Desktop/CMU/15798/final/mbt/misc/ckpt/beatss_512_6f_ioifixed_pm2s/last.ckpt'
-
-    run_eval(args)
-
-    # ************************************************************************************************#
-
-    # run_bp_eval(args, m2s_noteseq_path, os.path.join(args.out_dir, args.out_name))
-    # run_bp_eval(args, m2s_noteseq_path, OUT_DIR + "/eval/dtlm_tactum")
-    # run_meter_guided_bp_eval(args, m2s_noteseq_meter_guided_path, OUT_DIR + "/eval/dt_lm_tacmeter_guided")
-    # run_dbt_guided_bp_eval(args, m2s_noteseq_guided_path, OUT_DIR + "/eval/dtlm_guided")
-
-    #######
-    # PM2S
-    # eval_pm2s(out_dir=OUT_DIR + '/eval/pm2s')
-
-    # pm2s_processor = RNNJointBeatProcessor()
-    # eval_heuristic_pm2s(pm2s_processor, m2s_noteseq_path, out_dir=OUT_DIR + '/eval/pm2s_heuristic')
-
-    ########
-    # Naive baseline
-
-    # run_naive_mscore(args, m2s_noteseq_path, out_dir=OUT_DIR + '/eval/mscore')
-
-
-def debug_eval_online():
-    config_name = 'beat_ss_db'
-    # ckpt_path = '/Users/kurono/Desktop/CMU/15798/final/mbt/trdata/beat_ckpt/beatss/beatss_db_512.ckpt'
-    ckpt_path = '/Users/kurono/Desktop/CMU/15798/final/mbt/misc/ckpt/beatss_512_6f_ioifixed_pm2s/last.ckpt'
-    model = load_online_mbt_model(config_name, ckpt_path)
-    eval_online_score(model, '/Users/kurono/Documents/code/mbt+/output/eval/midi2score_eval_noteseq.pkl',
-                      out_dir=os.path.join(OUT_DIR, 'eval/onlinembt'))
 
 
 def parse_args():
@@ -413,13 +259,12 @@ def run_eval(args):
         model = load_online_mbt_model(args.config_name, args.model_state_dict_path)
         eval_online_score(model, args.noteseq_path, out_dir=out_save_dir)
     elif args.mode == 'pm2s':
-        eval_pm2s(out_dir=out_save_dir)
+        eval_pm2s(args.noteseq_path, out_dir=out_save_dir,
+                  checkpoint=args.model_state_dict_path)
     elif args.mode == 'naive':
         run_naive_mscore(args, args.noteseq_path, out_dir=out_save_dir)
-    elif args.mode == 'logicpro':
-        eval_logicpro(args)
     else:
-        cllog.warn("Mode other than bp under construction")
+        raise ValueError(f'Unsupported evaluation mode: {args.mode}')
 
 
 def main():
@@ -428,9 +273,4 @@ def main():
 
 
 if __name__ == "__main__":
-    debug_main()
-    # main()
-
-    # save_test_note_seq(data_csv_path='/Users/kurono/Documents/code/mbt+/output/bp-pm2s/metadata.csv')
-    # save_guided_test_note_seq(data_csv_path='/Users/kurono/Documents/code/mbt+/output/bp-pm2s-plus/metadata.csv')
-    # save_meter_guided_test_note_seq(data_csv_path='/Users/kurono/Documents/code/mbt+/output/bp-pm2s-plus/metadata.csv')
+    main()

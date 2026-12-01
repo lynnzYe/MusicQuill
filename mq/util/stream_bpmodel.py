@@ -30,7 +30,20 @@ from mq.post_processing.bp_postproc import pm2s_refined
 LOOKAHEAD_NOTES = 16
 CONTEXT_LEN = 64
 SHIFT_ENCODER_NOTES = 64  # Simulates when to trigger offline prediction (e.g. 60 notes accumulated till latest event)
-MSCORE_PATH = '/Applications/MuseScore 4.app/Contents/MacOS/mscore'
+
+
+def find_musescore():
+    configured = os.getenv('MUSESCORE_PATH')
+    if configured and Path(configured).is_file():
+        return configured
+    candidates = ('mscore', 'musescore', 'MuseScore4')
+    for candidate in candidates:
+        executable = shutil.which(candidate)
+        if executable:
+            return executable
+    raise FileNotFoundError(
+        'MuseScore 4 is required for score evaluation. Add it to PATH or set MUSESCORE_PATH.'
+    )
 
 
 def tokenize_encoder_batch(tokenizer, batch_note_seq, max_batch_notes, device='cpu'):
@@ -323,7 +336,7 @@ def score_midi_to_mxl_mscore(midi_dir, out_dir, reset_cache=False):
         input_path = paths['smid']
         try:
             subprocess.run([
-                MSCORE_PATH,
+                find_musescore(),
                 "-o", out_path,
                 input_path
             ], check=True, capture_output=True)  # capture_output keeps the terminal clean
@@ -337,6 +350,7 @@ def score_midi_to_mxl_mscore(midi_dir, out_dir, reset_cache=False):
 
 
 def stream_infer_score(midi_path, model, out_dir=OUT_DIR + '/gen_midi', start=0, length=None):
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
     noteseq = midi_to_note_seq(midi_path)
     if length is None: length = len(noteseq)
     length = min(len(noteseq) - start, length)
@@ -348,12 +362,6 @@ def stream_infer_score(midi_path, model, out_dir=OUT_DIR + '/gen_midi', start=0,
     bp = model.tokenizer.decode(results[midi_path])
     mid = bp_phase_to_score_midi(midi_path, bp, length=length, start=start)
     name = midi_path.rsplit('/', 1)[-1].replace('.mid', '').replace('.midi', '') + '_score.mid'
-    mid.save(os.path.join(out_dir, name))
-
-
-    # check_single_batch_tactum_stream(model)
-    # check_single_batch_guided_stream(model)
-    # check_single_batch_meter_guided_stream(model)
-    # check_score_midi_to_xml()
-
-    # score_midi_to_mxl(midi_dir='/Users/kurono/Documents/code/mbt+/output/eval/smid')
+    output_path = os.path.join(out_dir, name)
+    mid.save(output_path)
+    return output_path

@@ -1,7 +1,7 @@
 """
 Author: Lynn Ye
 Created on: 2026/3/26
-Brief: 
+Brief: BeatPhaseTransformer (BPTransformer) implementation, with RoPE, Swish, Pre-layer-norm etc.
 """
 import math
 
@@ -658,7 +658,6 @@ class SwiGLUMLP(nn.Module):
 
 class RoPEHelper(nn.Module):
     def __init__(self, dim, base=10000):
-        # 10000: do the stupid simple thing even if it costs some efficiency
         super().__init__()
         self.dim = dim
         inv_freq = 1.0 / (base ** (torch.arange(0, dim, 2).float() / dim) + 1e-7)  # note strategy may run into nan

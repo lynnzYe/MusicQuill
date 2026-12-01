@@ -185,8 +185,6 @@ def check_pitch_shift_bounds_and_logic():
 
 
 def main():
-    # extract_annot_note_seq('/Users/kurono/Documents/code/data/nasap/Schubert/Impromptu_op.90_D.899/1/Duepree08M.mid',
-    #                        '/Users/kurono/Documents/code/mbt+/output/bp-annot/Schubert/Impromptu_op.90_D.899/1/Duepree08M.pkl')
     check_pitch_shift_bounds_and_logic()
 
 

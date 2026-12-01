@@ -214,26 +214,3 @@ def beat_extraction_from_asap(midi_path, annot_path):
     # append downbeat guidance to input feat
     return np.column_stack([feat, labels[:, -1]]), labels
 
-
-def debug_main():
-    midi_path = '/Users/kurono/Desktop/CMU/15798/final/mbt/trdata/amaps/MAPS_MUS-alb_esp6_SptkBGCl.mid'
-    annot_path = None
-    noteseq, annot = pm2s_midi_to_noteseq_annot(midi_path, pd.NA)
-    pass
-
-def main():
-    # feat = beat_extraction_from_asap(
-    #     '/Users/kurono/Documents/code/data/asap/Schubert/Impromptu_op142/3/Cui04.mid',
-    #     '/Users/kurono/Documents/code/data/asap/Schubert/Impromptu_op142/3/Cui04_annotations.txt'
-    # )
-    # feat = beat_extraction_from_multbp(
-    #     '/Users/kurono/Documents/code/data/asap/Schubert/Impromptu_op142/3/Tuncali02.mid',
-    #     '/Users/kurono/Documents/code/mbt+/output/bp-annot/Schubert/Impromptu_op142/3/Tuncali02.pkl',
-    # )
-
-    debug_main()
-    print("Hello, world!")
-
-
-if __name__ == "__main__":
-    main()

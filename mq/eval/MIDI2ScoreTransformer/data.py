@@ -1,4 +1,6 @@
 """
+Code copied from https://github.com/TimFelixBeyer/MIDI2ScoreTransformer for evaluation
+
 This file contains a torch.utils.data.Dataset wrapper for the
 ASAP dataset, which is a collection of MIDI files and corresponding MusicXML files.
 
@@ -159,16 +161,3 @@ def sha256(string: str) -> str:
     h.update(string.encode())
     return h.hexdigest()
 
-
-if __name__ == "__main__":
-    print("Initializing ASAPDataset")
-    for split in ("all", "train", "validation", "test"):
-        q = ASAPDataset("/Users/kurono/Documents/code/data", split)
-        print(split, len(q))
-
-    q = ASAPDataset("/Users/kurono/Documents/code/data", "test", seq_length=None, padding=None, cache=True, return_continous=True)
-    print("Filling cache")
-    # You can parallelize this loop, but you have to comment out both uses of lru_cache
-    for i in tqdm(range(len(q))):
-        q[i]
-    # Parallel(n_jobs=8, verbose=10)(delayed(q.__getitem__)(i) for i in tqdm(range(len(q))))

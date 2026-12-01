@@ -188,12 +188,6 @@ class DtMultBPTokenDataset(AbsMultBPTokenDataset):
 
             # ns = data.debug_get_item(i)
             # mid = note_seq_to_midi(ns[0])
-            # mid.save("/Users/kurono/Desktop/mids.mid")
             # pass
     # for meter_idx, count in enumerate(meter_counts):
     #     print(f"Meter Index {meter_idx}: {count} occurrences")
-
-
-if __name__ == "__main__":
-    main()
-    # sanity_check_plus_dataset()

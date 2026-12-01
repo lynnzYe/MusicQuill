@@ -11,10 +11,8 @@ from mq.config import MIN_PIANO_PITCH, OUT_DIR, MAX_PIANO_PITCH
 from mq.eval.util import load_online_mbt_model
 from tqdm import tqdm
 import os
-import soundfile as sf
 from mq.post_processing.bp_postproc import pm2s_refined
-from mq.post_processing.bt_postproc import beat_probs_to_beat_time, beat_prob_to_note_matrix, refine_online_bp
-from mq.util.midi import midi_to_note_seq, sonify_beats
+from mq.post_processing.bt_postproc import beat_prob_to_note_matrix
 from mq.util.model import get_dynamic_batches
 import mido
 import json
@@ -182,35 +180,3 @@ def bt_prediction_to_score_midi(bt_path, noteseqs, out_dir=OUT_DIR + "/eval/smid
         mid.save(out_path)
     json.dump(path_dict, open(out_dir + '/paths.json', 'w'))
 
-
-def debug_gen_smid():
-    config_name = 'beat_ss_db'
-    ckpt_path = '/Users/kurono/Desktop/CMU/15798/final/mbt/trdata/beat_ckpt/beatss/beatss_db_512.ckpt'
-    # midi_path = '/Users/kurono/Documents/code/data/asap-dataset/Beethoven/Piano_Sonatas/1-1/KimG01.mid'
-    midi_path = '/Users/kurono/Documents/code/data/nasap_bp/Chopin/Etudes_op_10/12/ZhangYunling02M.mid'
-    model = load_online_mbt_model(config_name, ckpt_path)
-    noteseq = midi_to_note_seq(midi_path)
-    beat_probs, downbeat_probs = online_predict_beats(model, noteseq)
-    beats, is_downbeat = beat_probs_to_beat_time(beat_probs, downbeat_probs, noteseq[:, 1])
-
-    note_mat = beat_prob_to_note_matrix(noteseq, beat_probs, downbeat_probs)
-    note_mat = refine_online_bp(note_mat)
-
-    mid = pm2s_refined(note_mat)
-    audio = sonify_beats(beats, 44100, phase=~is_downbeat)
-
-    mid.save(os.path.join(OUT_DIR, 'gen_midi', 'online.mid'))
-    sf.write(os.path.join(OUT_DIR, 'gen_midi', 'online_sonify.wav'), audio, 44100)
-
-
-def debug_main():
-    debug_gen_smid()
-
-
-def main():
-    print("Hello, world!")
-
-
-if __name__ == "__main__":
-    # main()
-    debug_main()

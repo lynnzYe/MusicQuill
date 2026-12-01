@@ -1,8 +1,7 @@
 """
 Author: Lynn Ye
 Created on: 2026/4/2
-Brief: Implements Offline Interpolator (originally in Typescript)
-- beat-phase based post-processing methods
+Brief: Implements post-processing algorithms for PM2S
 """
 import math
 import copy
@@ -78,8 +77,8 @@ def sort_beat_points_by_rotation(bps, n_lookahead=10, time_window=0.200):
 def repair_tactus_collapse(sorted_bps: list[BeatPoint], tactus_per_measure: int = 4):
     """
     Sometimes bp model can predict all zero tactus.
-    This is a possibility, because we defined 3/8 to be 1 tactus (maybe could be 3, better)
-    This function address places wheer tactus does not increment at all despite tatum and time change
+    This is possible because we defined 3/8 to be 1 tactus (maybe could be 3, better)
+    This function address situations when tactus does not increment at all despite tatum and time change
 
     :param sorted_bps:
     :param tactus_per_measure:

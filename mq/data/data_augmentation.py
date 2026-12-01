@@ -90,7 +90,7 @@ class BPDataAugmentation(BaseDataAugmentation):
     def drop_note(self, feature, annotations):
         """
         Simulate user skipping behaviors by very occasionally dropping some random notes.
-        - This logic should be mainly implemented at feature extraction stage - requires score mapping and heuristics
+        - This logic should be implemented at feature extraction stage - requires score mapping and heuristics
         - With score mapping, can compute note salience (importance) from beat, chord, voice, melody, etc.
             see RhythmicMatcher for a preliminary implementation.
 
@@ -149,7 +149,6 @@ class BPDataAugmentation(BaseDataAugmentation):
         may consider dropping left or right, to handle monophonic melody line onset quantization
         - require hand label for input performance
         - ACPAS, nASAP - new dataset, new perf feature to consider, saved for later
-        TODO @Bmois
         """
         raise NotImplementedError
 

@@ -1,8 +1,7 @@
 # Global config
 global:
-  wandb_name: 'mbt+'
-#  wandb_name: 'mbt'
-  wandb_entity: 'bmois_'
+  wandb_name: 'your_name'
+  wandb_entity: 'your_entity'
 
 ########################################################################################################################
 #                                                 Transformer config                                                   #

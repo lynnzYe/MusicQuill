@@ -16,13 +16,11 @@ from tqdm import tqdm
 from mq.data_prep.lstm.beat_feature_extraction import asap_beat_extractor, beat_bp_extractor, onlinembt_extractor
 from mq.data_prep.lstm.bp_feature_extraction import multilevel_bp_extractor, quantized_bp_extractor, \
     multbp_acpas_extractor, quantized_acpas_extractor
-from mq.data_prep.lstm.bp_plus_feature_extraction import multbp_acpas_extractor_plus
 from mq.util.logger import cllog
 
 feature_extractor_map = {
     'multilevelbp': multilevel_bp_extractor,
     'multbp': multbp_acpas_extractor,
-    'multbp_plus': multbp_acpas_extractor_plus,
     'quanbp': quantized_acpas_extractor,
     'quantizedbp': quantized_bp_extractor,
     'bpbeat': beat_bp_extractor,
@@ -164,69 +162,3 @@ class FeaturePreparation:
         prepare_split('test')
 
         cllog.info("\x1B[34m[Info]\033[0m saved all feature")
-
-
-def main():
-    # prep = FeaturePreparation(
-    #     metacsv='/Users/kurono/Documents/code/mbt+/output/bp-data/metadata.csv',
-    #     feature_key='multilevelbp',
-    #     save_dir='/Users/kurono/Documents/code/mbt+/output/bp-data'
-    # )
-    # prep = FeaturePreparation(
-    #     metacsv='/Users/kurono/Documents/code/mbt+/output/bp-data/metadata.csv',
-    #     feature_key='bpbeat',
-    #     save_dir='/Users/kurono/Documents/code/mbt+/output/bp-data'
-    # )
-    # prep = FeaturePreparation(
-    #     metacsv='/Users/kurono/Documents/code/mbt+/output/asap-based/metadata.csv',
-    #     feature_key='asap',
-    #     save_dir='/Users/kurono/Documents/code/mbt+/output/asap-based'
-    # )
-    # prep = FeaturePreparation(
-    #     metacsv='/Users/kurono/Documents/code/mbt+/output/bp-acpas/metadata.csv',
-    #     feature_key='multbp',
-    #     save_dir='/Users/kurono/Documents/code/mbt+/output/bp-acpas'
-    # )
-
-    # prep = FeaturePreparation(
-    #     metacsv='/Users/kurono/Documents/code/mbt+/output/bp-acpas/metadata.csv',
-    #     feature_key='quanbp',
-    #     save_dir='/Users/kurono/Documents/code/mbt+/output/bp-acpas'
-    # )
-
-    # prep = FeaturePreparation(
-    #     metacsv='/Users/kurono/Documents/code/mbt+/output/bp-pm2s/metadata.csv',
-    #     feature_key='multbp',
-    #     save_dir='/Users/kurono/Documents/code/mbt+/output/bp-pm2s'
-    # )
-
-    # prep = FeaturePreparation(
-    #     metacsv='/Users/kurono/Documents/code/mbt+/output/bp-pm2s-asap-only/metadata.csv',
-    #     feature_key='multbp',
-    #     save_dir='/Users/kurono/Documents/code/mbt+/output/bp-pm2s-asap-only'
-    # )
-
-    # prep = FeaturePreparation(
-    #     metacsv='/Users/kurono/Documents/code/mbt+/output/bp-pm2s-plus/metadata.csv',
-    #     feature_key='multbp_plus',
-    #     save_dir='/Users/kurono/Documents/code/mbt+/output/bp-pm2s-plus'
-    # )
-
-    prep = FeaturePreparation(
-        # metacsv='/Users/kurono/Documents/code/mbt+/output/beat-acpas/metadata.csv',
-        # metacsv='/Users/kurono/Desktop/CMU/15798/final/mbt/trdata/features/metadata.csv',
-        metacsv='/Users/kurono/Documents/code/mbt+/output/beat-pm2s/metadata.csv',
-        feature_key='onlinembt',
-        # save_dir='/Users/kurono/Documents/code/mbt+/output/beat-acpas'
-        # save_dir='/Users/kurono/Documents/code/mbt+/output/beat-og-data-debug',
-        save_dir='/Users/kurono/Documents/code/mbt+/output/beat-pm2s-checkrtf',
-        include_path=True,
-        keep_one_per_piece=True,
-    )
-
-    # prep.print_statistics()
-    prep.prepare_features()
-
-
-if __name__ == "__main__":
-    main()

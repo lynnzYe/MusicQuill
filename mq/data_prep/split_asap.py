@@ -256,15 +256,3 @@ def collect_asap_grouped_files(data_dir, key=None, negative_key=None):
 
     return fpath_data
 
-
-def main():
-    splitter = ASAPSplitter('/Users/kurono/Documents/code/data/asap/metadata.csv',
-                            out_dir='/Users/kurono/Documents/code/mbt+/output/asap-based')
-    splitter.prepare_metadata(asap_dict=collect_asap_grouped_files(
-        '/Users/kurono/Documents/code/data/asap'
-    ))
-    print("Hello, world!")
-
-
-if __name__ == "__main__":
-    main()

@@ -392,20 +392,3 @@ def check_time_signatures():
     for s in all_signatures:
         assert ts_to_n_tactus(s[0], s[1]) is not None
 
-
-def main():
-    # check_time_signatures()
-    # froot = '/Users/kurono/Documents/code/data/nasap_bp/Schubert/Impromptu_op142/3/Tuncali02.mid'
-    # feat = multilevel_bp_extraction(
-    #     froot,
-    #     '/Users/kurono/Documents/code/mbt+/output/bp-annot/Schubert/Impromptu_op142/3/Tuncali02.pkl',
-    #     log_bp_error=True)
-    acpas_mult_bp_extraction('/Users/kurono/Documents/code/data/acpas/amaps/MAPS_MUS-chpn_op27_1_AkPnCGdD.mid')
-    # quantized_acpas_bp_extraction('/Users/kurono/Documents/code/data/acpas/amaps/MAPS_MUS-chpn_op27_1_AkPnCGdD.mid')
-    # quantized_bp_extraction('/Users/kurono/Documents/code/data/nasap_bp/Beethoven/Piano_Sonatas/23-1/Yu01.mid',
-    #                         '/Users/kurono/Documents/code/mbt+/output/bp-annot/Beethoven/Piano_Sonatas/23-1/Yu01.pkl')
-    print("Hello, world!")
-
-
-if __name__ == "__main__":
-    main()

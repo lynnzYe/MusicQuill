@@ -1,7 +1,7 @@
 """
 Author: Lynn Ye
 Created on: 2026/4/10
-Brief: 
+Brief: Most of the code are copied from https://github.com/cheriell/PM2S for evaluation
 """
 
 import numpy as np
@@ -11,6 +11,7 @@ import os
 import pretty_midi
 import torch.nn.functional as F
 from tqdm import tqdm
+from urllib.request import urlretrieve
 
 model_state_dict_paths = {
     'beat': {
@@ -249,7 +250,7 @@ class MIDIProcessor(object):
             print('Downloading model_state_dict from Zenodo...')
             if not os.path.exists(os.path.dirname(state_dict_path)):
                 os.makedirs(os.path.dirname(state_dict_path))
-            os.system('wget -O "{}" "{}"'.format(state_dict_path, zenodo_path))
+            urlretrieve(zenodo_path, state_dict_path)
 
         self._model.load_state_dict(torch.load(state_dict_path))
 

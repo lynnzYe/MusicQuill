@@ -1,0 +1,163 @@
+_example:
+  # Basic configurations:
+  time_res: 0.01
+  max_time: 10
+  max_duration: 2
+  max_enc_length: 512
+  # no decoder length as it is directly related to encoder note sequence length (no longer or shorter)
+
+  # Define token types used (and their order)
+  # The types should be defined in VOCAB_SIZE_MAP
+  token_type_list:
+    - pitch
+    - abs_time
+    - duration
+    - velocity
+    - tactus
+    - tatum
+
+######################################
+
+abs_token:
+  time_res: 0.01
+  max_time: 10          # May result in 3 notes a window. mean is 114 notes. Fine for now maybe, occasional
+  max_enc_length: 512
+  # No duration token
+
+  token_type_list:
+    - pitch
+    - abs_time
+    - tactus
+    - tatum
+    - pad
+    - bos
+    - eos
+
+
+delta_token:
+  dt_n_bins: 255 # total
+  max_time: 10
+  multiplier: 0.5 # affects bin resolution (~6ms for low values, 19ms for 1s)
+
+  max_enc_length: 512
+
+  token_type_list:
+    - pitch
+    - dt_time
+    - tactus
+    - tatum
+    - pad
+    - bos
+    - eos
+
+abs_tactum:
+  time_res: 0.01
+  max_time: 10          # May result in 3 notes a window. mean is 114 notes. Fine for now maybe, occasional
+  max_enc_length: 512
+  # No duration token
+
+  token_type_list:
+    - pitch
+    - abs_time
+    - tactum
+    - pad
+    - bos
+    - eos
+
+delta_tactum:
+  dt_n_bins: 255 # total
+  max_time: 10
+  multiplier: 0.5 # affects bin resolution (~6ms for low values, 19ms for 1s)
+
+  max_enc_length: 512
+
+  token_type_list:
+    - pitch
+    - dt_time
+    - tactum
+    - pad
+    - bos
+    - eos
+
+delta_tacmeter:
+  dt_n_bins: 255 # total
+  max_time: 10
+  multiplier: 0.5 # affects bin resolution (~6ms for low values, 19ms for 1s)
+
+  max_enc_length: 512
+
+  token_type_list:
+    - pitch
+    - dt_time
+    - tacmeter
+    - tatum
+    - pad
+    - bos
+    - eos
+
+abs_mask_token:
+  time_res: 0.01
+  max_time: 10          # May result in 3 notes a window. mean is 114 notes. Fine for now maybe, occasional
+  max_enc_length: 512
+  # No duration token
+
+  token_type_list:
+    - pitch
+    - abs_time
+    - tactus
+    - tatum
+    - pad
+    - bos
+    - eos
+    - mask
+
+abs_token_bert: # This is not BERT MLM! just encoder only with classification heads
+  time_res: 0.01
+  max_time: 10          # May result in 3 notes a window. mean is 114 notes. Fine for now maybe, occasional
+  max_enc_length: 512
+  # No duration token
+
+  token_type_list:
+    - pitch
+    - abs_time
+    - tactus
+    - tatum
+    - pad
+
+  ret_raw_label: true # Whether to return raw label or label tokens
+
+delta_mlm_token:
+  dt_n_bins: 255 # total
+  max_time: 10
+  multiplier: 0.5 # affects bin resolution (~6ms for low values, 19ms for 1s)
+
+  max_enc_length: 512
+  # No duration token
+
+  token_type_list:
+    - pitch
+    - dt_time
+    - pad
+    - mask
+
+
+abs_guide_token:
+  time_res: 0.01
+  max_time: 10
+  max_enc_length: 512
+
+  token_type_list:
+    - pitch
+    - abs_time
+    - tactus
+    - tatum
+    - dbt_guide
+    - ts_guide
+    - pad
+    - bos
+    - eos
+
+
+######################################################
+# New Config: Works differently from above config!!
+######################################################

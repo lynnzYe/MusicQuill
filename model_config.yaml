@@ -1,0 +1,363 @@
+# Global config
+global:
+  wandb_name: 'mbt+'
+#  wandb_name: 'mbt'
+  wandb_entity: 'bmois_'
+
+########################################################################################################################
+#                                                 Transformer config                                                   #
+########################################################################################################################
+abs_lm_debug:
+  type: 'tflm'
+  tokenizer_config_name: abs_token
+  d_model: 128
+  n_layers: 4
+  n_heads: 4
+  dropout: 0.1
+  d_ff: 341 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: AbsMultBPTokenDataset
+
+abs_lm_debug_vanilla:
+  type: 'tflm'
+  tokenizer_config_name: abs_token
+  d_model: 128
+  n_layers: 4
+  n_heads: 4
+  dropout: 0.1
+  d_ff: 341 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: AbsMultBPTokenDataset
+  label_smoothing: 0.0
+  learning_rate: 1e-4
+  weight_decay: 0.01
+
+abs_lm_debug_rope_paired:
+  type: 'tflm'
+  tokenizer_config_name: abs_token
+  d_model: 128
+  n_layers: 4
+  n_heads: 4
+  dropout: 0.1
+  d_ff: 341 # d_model * 8/3 for SwiGLU
+  rope_strategy: note
+  model: BeatPhaseTransformer
+  dataset: AbsMultBPTokenDataset
+  label_smoothing: 0.0
+  learning_rate: 1e-4
+  weight_decay: 0.01
+
+abs_lm_medium_vanilla:
+  type: 'tflm'
+  tokenizer_config_name: abs_token
+  d_model: 256
+  n_layers: 5
+  n_heads: 8
+  dropout: 0.2
+  d_ff: 682 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: AbsMultBPTokenDataset
+  label_smoothing: 0.1
+  learning_rate: 1e-4
+  weight_decay: 0.01
+
+dt_lm_medium_raw:
+  type: 'tflm'
+  tokenizer_config_name: delta_token
+  d_model: 256
+  enc_layers: 6 # More encoder to learn richer feature
+  dec_layers: 3 # Shallower decoder for faster inference
+  dropout: 0.1
+  d_ff: 682 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: DtMultBPTokenDataset
+  label_smoothing: 0.1
+  learning_rate: 1e-4
+  weight_decay: 0.05
+  rope_at_cross_attn: false # [New]
+
+abs_lm_medium_cross_rope:
+  type: 'tflm'
+  tokenizer_config_name: abs_token
+  d_model: 256
+  enc_layers: 6 # More encoder to learn richer feature
+  dec_layers: 3 # Shallower decoder for faster inference
+  dropout: 0.1
+  d_ff: 682 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: DtMultBPTokenDataset
+  label_smoothing: 0.1
+  learning_rate: 1e-4
+  weight_decay: 0.05
+  rope_at_cross_attn: true
+  cosine_decay: true # [new]
+
+abs_lm_medium_nocross:
+  type: 'tflm'
+  tokenizer_config_name: abs_token
+  d_model: 256
+  enc_layers: 6 # More encoder to learn richer feature
+  dec_layers: 3 # Shallower decoder for faster inference
+  dropout: 0.1
+  d_ff: 682 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: DtMultBPTokenDataset
+  label_smoothing: 0.1
+  learning_rate: 1e-4
+  weight_decay: 0.05
+  rope_at_cross_attn: false
+  cosine_decay: true # [new]
+
+
+dt_lm_debug_vanilla:
+  type: 'tflm'
+  tokenizer_config_name: delta_token
+  d_model: 128
+  n_layers:
+  n_heads: 4
+  dropout: 0.1
+  d_ff: 341 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: DtMultBPTokenDataset
+  label_smoothing: 0.0
+  learning_rate: 1e-4
+  weight_decay: 0.01
+
+abs_lm_cross_rope_debug:
+  type: 'tflm'
+  tokenizer_config_name: abs_token
+  d_model: 128
+  n_layers: 4
+  n_heads: 4
+  dropout: 0.1
+  d_ff: 341 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: AbsMultBPTokenDataset
+  label_smoothing: 0.0
+  learning_rate: 1e-4
+  weight_decay: 0.01
+  rope_at_cross_attn: true # [New]
+
+dt_lm_cross_rope_debug:
+  type: 'tflm'
+  tokenizer_config_name: delta_token
+  d_model: 128
+  n_layers: 4
+  n_heads: 4
+  dropout: 0.1
+  d_ff: 341 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: DtMultBPTokenDataset
+  label_smoothing: 0.0
+  learning_rate: 1e-4
+  weight_decay: 0.01
+  rope_at_cross_attn: true # [New]
+
+dt_lm_cross_rope_larger:
+  type: 'tflm'
+  tokenizer_config_name: delta_token
+  d_model: 256
+  enc_layers: 6 # More encoder to learn richer feature
+  dec_layers: 3 # Shallower decoder for faster inference
+  dropout: 0.1
+  d_ff: 682 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: DtMultBPTokenDataset
+  label_smoothing: 0.1
+  learning_rate: 1e-4
+  weight_decay: 0.05
+  rope_at_cross_attn: true # [New]
+
+dt_lm_cross_rope_larger_plus:
+  type: 'tflm'
+  tokenizer_config_name: delta_token
+  d_model: 256
+  enc_layers: 6 # More encoder to learn richer feature
+  dec_layers: 3 # Shallower decoder for faster inference
+  dropout: 0.1
+  d_ff: 682 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: DtMultBPTokenDataset
+  label_smoothing: 0.1
+  learning_rate: 1e-4
+  weight_decay: 0.05
+  rope_at_cross_attn: true
+  cosine_decay: true # [new]
+
+dt_lm_tactum_cross_rope_debug:
+  type: 'tflm'
+  tokenizer_config_name: delta_tactum
+  d_model: 128
+  n_layers: 4
+  n_heads: 4
+  dropout: 0.1
+  d_ff: 341 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: DtMultBPTokenDataset
+  label_smoothing: 0.0
+  learning_rate: 1e-4
+  weight_decay: 0.01
+  rope_at_cross_attn: true # [New]
+
+dt_lm_tactum_cross_rope_larger_plus:
+  type: 'tflm'
+  tokenizer_config_name: delta_tactum
+  d_model: 256
+  enc_layers: 6 # More encoder to learn richer feature
+  dec_layers: 3 # Shallower decoder for faster inference
+  dropout: 0.1
+  d_ff: 682 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: DtMultBPTokenDataset
+  label_smoothing: 0.1
+  learning_rate: 1e-4
+  weight_decay: 0.05
+  rope_at_cross_attn: true
+  cosine_decay: true # [new]
+
+dt_lm_tacmeter_debug:
+  type: 'tflm'
+  tokenizer_config_name: delta_tacmeter
+  d_model: 128
+  n_layers: 4
+  n_heads: 4
+  dropout: 0.1
+  d_ff: 341 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: DtMultBPTokenDataset
+  label_smoothing: 0.0
+  learning_rate: 1e-4
+  weight_decay: 0.01
+  rope_at_cross_attn: true # [New]
+
+dt_lm_tacmeter_larger:
+  type: 'tflm'
+  tokenizer_config_name: delta_tacmeter
+  d_model: 256
+  enc_layers: 6 # More encoder to learn richer feature
+  dec_layers: 3 # Shallower decoder for faster inference
+  dropout: 0.1
+  d_ff: 682 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: DtMultBPTokenDataset
+  label_smoothing: 0.1
+  learning_rate: 1e-4
+  weight_decay: 0.05
+  rope_at_cross_attn: true
+  cosine_decay: true # [new]
+
+dt_lm_medium_vanilla:
+  type: 'tflm'
+  tokenizer_config_name: delta_token
+  d_model: 256
+  n_layers: 6
+  n_heads: 8
+  dropout: 0.2
+  d_ff: 341 # d_model * 8/3 for SwiGLU (this is wrong!! should be 682)
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: DtMultBPTokenDataset
+  label_smoothing: 0.1
+  learning_rate: 1e-4
+  weight_decay: 0.01
+
+dt_lm_medium_big_enc:
+  type: 'tflm'
+  tokenizer_config_name: delta_token
+  d_model: 256
+  #  n_layers: 6
+  enc_layers: 9 # More encoder to learn richer feature
+  dec_layers: 3 # Shallower decoder for faster inference
+  n_heads: 4
+  dropout: 0.1
+  d_ff: 341 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: DtMultBPTokenDataset
+  label_smoothing: 0.1
+  learning_rate: 1e-4
+  weight_decay: 0.01
+
+dt_lm_debug_rope_paired:
+  type: 'tflm'
+  tokenizer_config_name: delta_token
+  d_model: 128
+  n_layers: 4
+  n_heads: 4
+  dropout: 0.1
+  d_ff: 341 # d_model * 8/3 for SwiGLU
+  rope_strategy: note
+  model: BeatPhaseTransformer
+  dataset: DtMultBPTokenDataset
+  label_smoothing: 0.0
+  learning_rate: 1e-4
+  weight_decay: 0.01
+
+
+abs_lm_ss_debug_vanilla: # scheduled sampling simulated
+  type: 'tflm'
+  tokenizer_config_name: abs_mask_token
+  d_model: 128
+  n_layers: 4
+  n_heads: 4
+  dropout: 0.1
+  d_ff: 341 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: AbsMultBPTokenDataset
+  label_smoothing: 0.0
+  learning_rate: 1e-4
+  weight_decay: 0.01
+  mask_dec_prob: 0.3
+
+dt_lm_debug_vanilla_weighted:
+  type: 'tflm'
+  tokenizer_config_name: delta_token
+  d_model: 128
+  n_layers: 4
+  n_heads: 4
+  dropout: 0.1
+  d_ff: 341 # d_model * 8/3 for SwiGLU
+  rope_strategy: token
+  model: BeatPhaseTransformer
+  dataset: DtMultBPTokenDataset
+  label_smoothing: 0.0
+  learning_rate: 1e-4
+  weight_decay: 0.01
+  loss_transition_weight: 5.0
+
+
+
+
+beat_ss_db:
+  type: onlinembt
+  model: MidiBeatSS
+  dataset: LSTMBeatDataset
+  max_length: 512
+  batch_size: 32
+  num_workers: 4
+  learning_rate: 3e-4
+  use_velocity: false
+  use_scheduled_sampling: true
+  predict_downbeat: true
+  use_layernorm: false
+  dropout: 0.15
+  scheduler_type: exp
+  smoothing: 0.1
+  ignore_bt_guidance: true
+  weight_db: false

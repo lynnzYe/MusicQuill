@@ -5,7 +5,7 @@ Brief: Entry script for running evaluation for Online Inference (LSTM) and Offli
 
 Evaluation mode:
 - Beat F1: using mir_eval, implemented only for LSTM
-- MUSTER/ScoreSimilarity: PM2S eval, implemented for both LSTM and BPTransformer (input is a score MIDI)
+- MUSTER/ScoreSimilarity: PM2S eval, implemented for both LSTM and BPTransformer (converts score MIDI to xml)
 """
 import argparse
 import pickle

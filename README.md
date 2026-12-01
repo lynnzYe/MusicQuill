@@ -1,24 +1,96 @@
-# MusicQuill
+<div align="center">
 
-MusicQuill contains the released training, inference, and evaluation code for two models:
+# Music Quill: A Real-time Score Engraving System for Live MIDI Performances
 
-- `MidiBeatSS`, a causal LSTM beat/downbeat tracker.
-- `BeatPhaseTransformer`, an offline beat-phase model for score generation.
+### [Lynn Ye](https://openreview.net/profile?id=~Lynn_Ye1) · [Roger Dannenberg](https://openreview.net/profile?id=~Roger_Dannenberg1) · [Chris Donahue](https://openreview.net/profile?id=~Chris_Donahue1)
 
-The repository-level scripts are the supported command-line interface. Run any command with `--help` for its complete argument list.
+**NeurIPS Creative AI Track 2026**
 
-## Prepare data
+[Paper](https://openreview.net/forum?id=O9ZOnF0ABH) · [Demo](https://gclef-cmu.org/musicquill/) · [Interactive Demo](https://lynnzye.github.io/MusicQuillWeb/) · [Model Weights](https://huggingface.co/Kuronos/MusicQuill)
 
-Create the published split, then serialize the features consumed by training:
+</div>
+
+![Music Quill system overview](assets/fig1.png)
+
+## Overview
+
+Music Quill turns live MIDI piano performances into readable music notation, a task known as Performance-MIDI-to-Score
+(PM2S). The system combines two complementary models:
+
+- **MidiBeatSS** performs causal beat tracking for instantaneous PM2S
+- **BeatPhaseTransformer** provides faithful offline PM2S given more context.
+
+Both paths share the same score post-processing pipeline. Check out the [video demo](https://gclef-cmu.org/musicquill/)
+or the [web inferface](https://lynnzye.github.io/MusicQuillWeb/)!
+
+## Model weights
+
+| Model                | Use                                                | Checkpoint                                                                                   |
+|----------------------|----------------------------------------------------|----------------------------------------------------------------------------------------------|
+| MidiBeatSS           | Causal beat and downbeat tracking                  | [lstm.ckpt](https://huggingface.co/Kuronos/MusicQuill/blob/main/lstm.ckpt)                   |
+| BeatPhaseTransformer | Offline beat-phase refinement and score generation | [bptransformer.ckpt](https://huggingface.co/Kuronos/MusicQuill/blob/main/bptransformer.ckpt) |
+
+## Setup
+
+```bash
+git clone https://github.com/Kuronos/MusicQuill.git
+cd MusicQuill
+
+conda create -n musicquill python=3.11
+conda activate musicquill
+pip install -r requirements.txt
+```
+
+MuseScore 4 must be available on `PATH` for score evaluation. Alternatively, set `MUSESCORE_PATH` to its executable.
+
+## Inference
+
+### Causal beat prediction
+
+Run MidiBeatSS and save beat/downbeat probabilities:
+
+```bash
+python inference.py causal-beats \
+  --midi performance.mid \
+  --checkpoint lstm.ckpt \
+  --output beats.npz
+```
+
+### Score generation
+
+Generate score MIDI with either released model:
+
+```bash
+python inference.py score \
+  --model lstm \
+  --config-name beat_ss_db \
+  --midi performance.mid \
+  --checkpoint lstm.ckpt \
+  --output score.mid
+```
+
+```bash
+python inference.py score \
+  --model bptransformer \
+  --config-name dt_lm_cross_rope_larger_plus \
+  --midi performance.mid \
+  --checkpoint bptransformer.ckpt \
+  --output score.mid
+```
+
+## Data preparation and training
+
+Create the published split, then serialize the features for training:
 
 ```bash
 python data_prep.py split --model lstm ... --output metadata.csv
-python data_prep.py generate --model lstm --metadata metadata.csv --output-dir prepared
+python data_prep.py generate \
+  --model lstm \
+  --metadata metadata.csv \
+  --output-dir prepared
 ```
 
-Use `--model bptransformer` for the transformer pipeline. The LSTM split reproduces the released ACPAS/MAPS setup, including exclusion of pieces represented in Beyer's test set. The transformer split uses the retained Beyer MIDI-to-score split.
-
-## Train
+Train from a configuration in `model_config.yaml`:
 
 ```bash
 python train.py \
@@ -28,45 +100,44 @@ python train.py \
   --no-use_wandb
 ```
 
-For the released transformer, use its configuration name and the generated `multbp` feature directory.
+## Evaluation
 
-## Inference
-
-Predict causal beat/downbeat probabilities with the LSTM:
-
+Beat/downbeat tracking evaluation:
 ```bash
-python inference.py causal-beats \
-  --midi performance.mid \
-  --checkpoint model.ckpt \
-  --output beats.npz
+python eval.py lstm-beats \
+  --data-dir prepared/onlinembt \
+  --checkpoint lstm.ckpt
 ```
 
-Generate score MIDI with either model:
+End-to-end PM2S evaluation:
 
 ```bash
-python inference.py score --model lstm ... --output score.mid
-python inference.py score --model bptransformer ... --output score.mid
-```
+python eval.py score \
+  --system offline \
+  --dataset prepared/metadata.csv \
+  --checkpoint bptransformer.ckpt
 
-Both score modes use the same retained post-processing path.
+python eval.py score \
+  --system online \
+  --dataset prepared/metadata.csv \
+  --checkpoint lstm.ckpt
 
-## Evaluate
-
-Reproduce the LSTM beat/downbeat table rows, including the four-downbeat-hint condition:
-
-```bash
-python eval.py lstm-beats --data-dir prepared/onlinembt --checkpoint model.ckpt
-```
-
-Run score-generation evaluation for the offline transformer, online LSTM, naive MuseScore baseline, or precomputed PM2S output:
-
-```bash
-python eval.py score --system offline --dataset prepared/metadata.csv --checkpoint transformer.ckpt
-python eval.py score --system online --dataset prepared/metadata.csv --checkpoint lstm.ckpt
 python eval.py score --system naive --dataset prepared/metadata.csv
 python eval.py score --system pm2s --dataset prepared/metadata.csv
 ```
 
-The score evaluator creates its note-sequence cache automatically. The dataset must use the generated split metadata and retain nASAP's `xml_score.musicxml` beside each test MIDI. MuseScore 4 must be available on `PATH` (or through `MUSESCORE_PATH`) for MIDI-to-MusicXML conversion. PM2S downloads its released weights when no checkpoint is supplied.
+The score dataset must retain nASAP's `xml_score.musicxml` beside each test MIDI. PM2S downloads its released weights
+when no checkpoint is supplied.
 
-Local paths may optionally be placed in `mq/.env`; none of the public scripts require paths embedded in source code.
+## Citation
+
+```bibtex
+@inproceedings{
+ye2026music,
+title={Music Quill: A Real-time Score Engraving System for Live {MIDI} Performances},
+author={Lynn Ye and Roger Dannenberg and Chris Donahue},
+booktitle={The Fortieth Annual Conference on Neural Information Processing Systems Creative AI Track: Agency},
+year={2026},
+url={https://openreview.net/forum?id=O9ZOnF0ABH}
+}
+```
